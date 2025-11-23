@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Voice Answering Service Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .nav-item {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #9ca3af;
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      background: #111827;
+      color: #e5e7eb;
+    }
+
+    .nav-item span.icon {
+      font-size: 1.2rem;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .main {
+      flex: 1;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .topbar-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .user-badge {
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 0.4rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .user-avatar {
+      background: #22c55e;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #022c22;
+      font-weight: 700;
+    }
+
+    .content {
+      flex: 1;
+      display: none;
+    }
+
+    .content.active {
+      display: block;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 1rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: 0.3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      background: #f9fafb;
+    }
+
+    tr:hover {
+      background: #f3f4f6;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .pill-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .pill-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .pill-info {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .pill-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.75rem;
+      background: #e5e7eb;
+      color: #4b5563;
+      display: inline-block;
+    }
+
+    .label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .row > div {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn {
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: #0f172a;
+      color: #f9fafb;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      background: #e0f2fe;
+      color: #075985;
+      margin-right: 0.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      color: #e5e7eb;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .login-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .login-subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 1.25rem;
+    }
+
+    .login-label {
+      font-size: 0.8rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.7rem;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #f9fafb;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .login-input::placeholder {
+      color: #6b7280;
+    }
+
+    .login-footer {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 0.75rem;
+    }
+
+    .login-footer span {
+      color: #e5e7eb;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .simulator-log {
+      max-height: 200px;
+      overflow-y: auto;
+      border-radius: 0.75rem;
+      border: 1px solid #e5e7eb;
+      padding: 0.5rem;
+      background: #f9fafb;
+      font-size: 0.85rem;
+    }
+
+    .sim-line {
+      margin-bottom: 0.25rem;
+    }
+
+    .sim-line span.role {
+      font-weight: 600;
+      margin-right: 0.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+      .main {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-title">AI Answering Service</div>
+    <div class="login-subtitle">
+      Sign up to manage your AI voice receptionist, view call analytics, and configure your call flows.
+    </div>
+    <div>
+      <div class="login-label">Business name</div>
+      <input id="loginBusinessName" class="login-input" placeholder="e.g. Savage Eye Care" />
+      <div class="login-label">Your email</div>
+      <input id="loginEmail" class="login-input" placeholder="you@example.com" />
+      <button id="loginButton" class="btn btn-primary" style="width:100%; margin-top:0.25rem;">
+        Continue to dashboard
+      </button>
+      <div class="login-footer">
+        This is a demo dashboard. In a production version you would connect
+        real authentication and a billing system (e.g. Stripe) for monthly subscriptions.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none;">
+  <aside class="sidebar">
+    <div class="brand">AI Answering</div>
+    <div class="badge" id="planBadge">Trial plan</div>
+
+    <div class="nav-section-title">Main</div>
+    <div class="nav-item active" data-view="overview">
+      <span class="icon">📊</span> Overview
+    </div>
+    <div class="nav-item" data-view="calls">
+      <span class="icon">📞</span> Calls
+    </div>
+    <div class="nav-item" data-view="messages">
+      <span class="icon">💬</span> Messages
+    </div>
+    <div class="nav-item" data-view="settings">
+      <span class="icon">⚙️</span> Settings
+    </div>
+    <div class="nav-item" data-view="subscription">
+      <span class="icon">💳</span> Subscription
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="margin-bottom:0.25rem;">Demo dashboard</div>
+      <div style="font-size:0.75rem;">Connect Telephony (e.g. Twilio) + Billing (e.g. Stripe) in a real backend.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Overview</div>
+        <div style="font-size:0.85rem; color:#6b7280;">
+          Manage your AI voice receptionist, view call activity, and configure your call flows.
+        </div>
+      </div>
+      <div class="user-badge" id="userBadge">
+        <div class="user-avatar" id="userAvatar">B</div>
+        <div>
+          <div id="userBusinessName">Business</div>
+          <div style="font-size:0.75rem; color:#9ca3af;" id="userEmail">email@example.com</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overview -->
+    <section id="view-overview" class="content active">
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">Calls (last 24 hours)</div>
+          <div class="card-value" id="metricCalls24">12</div>
+          <div class="card-sub">65% auto-resolved by AI, 3 escalated to staff.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">After-hours coverage</div>
+          <div class="card-value">100%</div>
+          <div class="card-sub">All calls outside business hours handled by AI receptionist.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Avg. call duration</div>
+          <div class="card-value" id="metricAvgDuration">2m 31s</div>
+          <div class="card-sub">Shorter calls usually indicate quick resolution.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Subscription</div>
+          <div class="card-value">Trial</div>
+          <div class="card-sub">Upgrade to unlock unlimited call history and advanced analytics.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Today’s call snapshot</div>
+        <div class="section-subtitle">Example data showing what a real call feed will look like once connected to your telephony provider.</div>
+        <table>
+          <thead>
+          <tr>
+            <th>Time</th>
+            <th>Caller</th>
+            <th>Reason</th>
+            <th>Outcome</th>
+            <th>Details</th>
+          </tr>
+          </thead>
+          <tbody id="overviewCallsTable">
+          <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calls -->
+    <section id="view-calls" class="content">
+      <div class="card">
+        <div class="section-title">Call history</div>
+        <div class="section-subtitle">
+          Filter and review calls handled by your AI receptionist. In production, this would be populated from your backend.
+        </div>
+        <div class="row" style="margin-bottom:0.75rem;">
+          <div>
+            <div class="label">Filter by outcome</div>
+            <select id="callsOutcomeFilter">
+              <option value="all">All</option>
+              <option value="resolved">Resolved by AI</option>
+              <option value="escalated">Escalated</option>
+              <option value="voicemail">Voicemail</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Search by caller</div>
+            <input id="callsSearch" class="input" placeholder="Type part of phone number..." />
+          </div>
+          <div style="align-self:flex-end;">
+            <button class="btn btn-secondary" id="callsResetBtn">Reset filters</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+          <tr>
+            <th>Time</th>
+            <th>Caller</th>
+            <th>Reason</th>
+            <th>Outcome</th>
+            <th>Transcript (summary)</th>
+          </tr>
+          </thead>
+          <tbody id="callsTableBody">
+          <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section id="view-messages" class="content">
+      <div class="card">
+        <div class="section-title">Messages & tickets</div>
+        <div class="section-subtitle">
+          These are messages that your AI receptionist couldn’t fully resolve and turned into follow-up tasks.
+        </div>
+        <table>
+          <thead>
+          <tr>
+            <th>Created</th>
+            <th>Caller</th>
+            <th>Topic</th>
+            <th>Status</th>
+            <th>Assigned to</th>
+          </tr>
+          </thead>
+          <tbody id="messagesTableBody">
+          <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="content">
+      <div class="card">
+        <div class="section-title">Business profile & call flow</div>
+        <div class="section-subtitle">
+          Configure how your AI answering service introduces your business and routes calls.
+        </div>
+        <div class="row">
+          <div>
+            <div class="label">Business name</div>
+            <input id="settingBusinessName" class="input" />
+          </div>
+          <div>
+            <div class="label">Public phone number</div>
+            <input id="settingPhone" class="input" placeholder="(555) 123-4567" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:0.75rem;">
+          <div>
+            <div class="label">Business hours (local time)</div>
+            <input id="settingHours" class="input" placeholder="Mon–Fri 9am–5pm" />
+          </div>
+          <div>
+            <div class="label">Time zone</div>
+            <input id="settingTimezone" class="input" placeholder="America/New_York" />
+          </div>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <div class="label">Greeting (what callers hear)</div>
+          <textarea id="settingGreeting" placeholder="Thank you for calling Savage Eye Care. This is your virtual assistant. How can I help you today?"></textarea>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <div class="label">Escalation rule (example)</div>
+          <textarea id="settingEscalation" placeholder="If caller mentions emergency or urgent medical issue, immediately call on-call staff at (555) 987-6543 and send a text message."></textarea>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <button class="btn btn-primary" id="settingsSaveBtn">Save settings (local)</button>
+          <button class="btn btn-secondary" id="settingsResetBtn">Reset</button>
+        </div>
+
+        <div style="margin-top:0.75rem; font-size:0.8rem; color:#6b7280;">
+          These settings are stored only in your browser as a demo.
+          In a production app, saving would send this configuration to your backend
+          and update the AI call flow in real time.
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <div class="section-title">FAQ / Knowledge base (outline)</div>
+        <div class="section-subtitle">
+          Example topics your AI receptionist can answer automatically. In a full app, this would be an editable CMS.
+        </div>
+        <div>
+          <span class="tag">Hours & location</span>
+          <span class="tag">Services & pricing ranges</span>
+          <span class="tag">Insurance / payment methods</span>
+          <span class="tag">Appointment booking rules</span>
+          <span class="tag">Cancellation policy</span>
+        </div>
+      </div>
+
+      <!-- FAKE LIVE CALL SIMULATOR -->
+      <div class="card" style="margin-top:1rem;">
+        <div class="section-title">Fake live call simulator</div>
+        <div class="section-subtitle">
+          Use this to role-play a caller talking to your AI receptionist. This updates the call history and messages tables as if a real call took place.
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="label">Caller number</div>
+            <input id="simCallerNumber" class="input" placeholder="+1 (555) 000-0000" />
+          </div>
+          <div>
+            <div class="label">Caller says (reason for call)</div>
+            <input id="simCallerUtterance" class="input" placeholder="Hi, I want to book an appointment for next week." />
+          </div>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <button class="btn btn-primary" id="simRunBtn">Simulate call</button>
+          <button class="btn btn-secondary" id="simClearBtn">Clear log</button>
+        </div>
+
+        <div style="margin-top:0.75rem;">
+          <div class="label">Simulation transcript</div>
+          <div id="simLog" class="simulator-log">
+            <div class="sim-line"><span class="role">AI:</span> Waiting for a simulated call...</div>
+          </div>
+        </div>
+
+        <div style="margin-top:0.75rem; font-size:0.8rem; color:#6b7280;">
+          This is a front-end only simulation. In a production system, the caller’s audio would
+          be transcribed and sent to your AI backend, then logged here through an API.
+        </div>
+      </div>
+    </section>
+
+    <!-- Subscription -->
+    <section id="view-subscription" class="content">
+      <div class="card">
+        <div class="section-title">Subscription & billing (demo)</div>
+        <div class="section-subtitle">
+          This is a placeholder subscription screen. In production, connect a payment provider like Stripe
+          and map plans to AI call minutes, features, and support level.
+        </div>
+        <div class="card-grid">
+          <div class="card" style="border:1px solid #e5e7eb;">
+            <div class="card-title">Starter</div>
+            <div class="card-value">$0 / month</div>
+            <div class="card-sub">
+              • Limited call history<br/>
+              • Basic dashboard<br/>
+              • Email support
+            </div>
+            <button class="btn btn-secondary" style="margin-top:0.75rem;">Current plan</button>
+          </div>
+          <div class="card" style="border:2px solid #0f172a;">
+            <div class="card-title">Pro</div>
+            <div class="card-value">$49 / month</div>
+            <div class="card-sub">
+              • Unlimited call logs<br/>
+              • Advanced analytics<br/>
+              • Multiple phone numbers<br/>
+              • Priority support
+            </div>
+            <button class="btn btn-primary" style="margin-top:0.75rem;">Upgrade (demo)</button>
+          </div>
+          <div class="card" style="border:1px solid #e5e7eb;">
+            <div class="card-title">Enterprise</div>
+            <div class="card-value">Talk to us</div>
+            <div class="card-sub">
+              • Custom integrations<br/>
+              • Dedicated account manager<br/>
+              • SLA & compliance add-ons
+            </div>
+            <button class="btn btn-secondary" style="margin-top:0.75rem;">Contact sales (demo)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <div class="section-title">How billing would work in reality</div>
+        <ul style="font-size:0.9rem; color:#4b5563;">
+          <li>Connect Stripe or similar billing platform.</li>
+          <li>Create plans (Starter, Pro, Enterprise) and map to your features.</li>
+          <li>On signup, send user to a secure checkout page.</li>
+          <li>On successful payment, mark account as Active and unlock features.</li>
+          <li>On failed payment, downgrade or pause the account according to your policy.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // --- Demo data ---
+  let demoCalls = [
+    {
+      time: "09:14",
+      caller: "+1 (555) 201-8899",
+      reason: "Book appointment",
+      outcome: "resolved",
+      transcript: "Caller booked a new patient consult for next Tuesday at 3pm.",
+      durationSeconds: 120
+    },
+    {
+      time: "10:02",
+      caller: "+1 (555) 993-4422",
+      reason: "Billing question",
+      outcome: "escalated",
+      transcript: "Caller had questions about insurance coverage.",
+      durationSeconds: 180
+    },
+    {
+      time: "11:27",
+      caller: "+1 (555) 771-0981",
+      reason: "Confirm hours",
+      outcome: "resolved",
+      transcript: "AI confirmed hours and directions, no follow-up needed.",
+      durationSeconds: 75
+    },
+    {
+      time: "13:45",
+      caller: "+1 (555) 662-4500",
+      reason: "Urgent medical concern",
+      outcome: "escalated",
+      transcript: "AI detected urgency and notified on-call staff.",
+      durationSeconds: 210
+    },
+    {
+      time: "15:09",
+      caller: "+1 (555) 304-2288",
+      reason: "Leave message",
+      outcome: "voicemail",
+      transcript: "Caller left a detailed message about a follow-up prescription.",
+      durationSeconds: 90
+    }
+  ];
+
+  let demoMessages = [
+    {
+      created: "Today 10:05",
+      caller: "+1 (555) 993-4422",
+      topic: "Billing: insurance coverage question",
+      status: "Open",
+      assignee: "Unassigned"
+    },
+    {
+      created: "Today 13:47",
+      caller: "+1 (555) 662-4500",
+      topic: "Urgent: post-op complications",
+      status: "In progress",
+      assignee: "Dr. Smith"
+    },
+    {
+      created: "Yesterday 16:12",
+      caller: "+1 (555) 812-3900",
+      topic: "Request copy of records",
+      status: "Resolved",
+      assignee: "Front desk"
+    }
+  ];
+
+  function outcomePill(outcome) {
+    if (outcome === "resolved") {
+      return '<span class="pill pill-success">Resolved by AI</span>';
+    }
+    if (outcome === "escalated") {
+      return '<span class="pill pill-warning">Escalated</span>';
+    }
+    if (outcome === "voicemail") {
+      return '<span class="pill pill-info">Voicemail</span>';
+    }
+    return '<span class="pill pill-danger">Unknown</span>';
+  }
+
+  function statusPill(status) {
+    if (status === "Open") {
+      return '<span class="pill pill-warning">Open</span>';
+    }
+    if (status === "In progress") {
+      return '<span class="pill pill-info">In progress</span>';
+    }
+    if (status === "Resolved") {
+      return '<span class="pill pill-success">Resolved</span>';
+    }
+    return '<span class="pill pill-danger">' + status + '</span>';
+  }
+
+  function renderOverviewCalls() {
+    const tbody = document.getElementById("overviewCallsTable");
+    tbody.innerHTML = "";
+    demoCalls.slice(0, 4).forEach(call => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${call.time}</td>
+        <td>${call.caller}</td>
+        <td>${call.reason}</td>
+        <td>${outcomePill(call.outcome)}</td>
+        <td style="font-size:0.8rem; color:#4b5563;">${call.transcript}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    updateAvgDurationMetric();
+    updateCallsCountMetric();
+  }
+
+  function renderCallsTable(filterOutcome = "all", searchTerm = "") {
+    const tbody = document.getElementById("callsTableBody");
+    tbody.innerHTML = "";
+    const term = searchTerm.trim().toLowerCase();
+    demoCalls
+      .filter(call => {
+        if (filterOutcome !== "all" && call.outcome !== filterOutcome) return false;
+        if (term && !call.caller.toLowerCase().includes(term)) return false;
+        return true;
+      })
+      .forEach(call => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${call.time}</td>
+          <td>${call.caller}</td>
+          <td>${call.reason}</td>
+          <td>${outcomePill(call.outcome)}</td>
+          <td style="font-size:0.8rem; color:#4b5563;">${call.transcript}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+  }
+
+  function renderMessagesTable() {
+    const tbody = document.getElementById("messagesTableBody");
+    tbody.innerHTML = "";
+    demoMessages.forEach(msg => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${msg.created}</td>
+        <td>${msg.caller}</td>
+        <td>${msg.topic}</td>
+        <td>${statusPill(msg.status)}</td>
+        <td>${msg.assignee}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateAvgDurationMetric() {
+    if (!demoCalls.length) return;
+    const total = demoCalls.reduce((sum, c) => sum + (c.durationSeconds || 120), 0);
+    const avg = Math.round(total / demoCalls.length);
+    const minutes = Math.floor(avg / 60);
+    const seconds = avg % 60;
+    const metric = document.getElementById("metricAvgDuration");
+    metric.textContent = `${minutes}m ${seconds.toString().padStart(2, "0")}s`;
+  }
+
+  function updateCallsCountMetric() {
+    const metric = document.getElementById("metricCalls24");
+    metric.textContent = demoCalls.length.toString();
+  }
+
+  function initNavigation() {
+    const navItems = document.querySelectorAll(".nav-item");
+    const views = document.querySelectorAll(".content");
+    const titleEl = document.getElementById("topbarTitle");
+
+    navItems.forEach(item => {
+      item.addEventListener("click", () => {
+        const view = item.getAttribute("data-view");
+        navItems.forEach(n => n.classList.remove("active"));
+        item.classList.add("active");
+
+        views.forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + view).classList.add("active");
+
+        titleEl.textContent = view.charAt(0).toUpperCase() + view.slice(1);
+      });
+    });
+  }
+
+  function initCallsFilters() {
+    const outcomeSelect = document.getElementById("callsOutcomeFilter");
+    const searchInput = document.getElementById("callsSearch");
+    const resetBtn = document.getElementById("callsResetBtn");
+
+    function update() {
+      renderCallsTable(outcomeSelect.value, searchInput.value);
+    }
+
+    outcomeSelect.addEventListener("change", update);
+    searchInput.addEventListener("input", update);
+    resetBtn.addEventListener("click", () => {
+      outcomeSelect.value = "all";
+      searchInput.value = "";
+      update();
+    });
+  }
+
+  function initSettings() {
+    const businessNameInput = document.getElementById("settingBusinessName");
+    const phoneInput = document.getElementById("settingPhone");
+    const hoursInput = document.getElementById("settingHours");
+    const tzInput = document.getElementById("settingTimezone");
+    const greetingInput = document.getElementById("settingGreeting");
+    const escalationInput = document.getElementById("settingEscalation");
+    const saveBtn = document.getElementById("settingsSaveBtn");
+    const resetBtn = document.getElementById("settingsResetBtn");
+
+    // Load from localStorage
+    const saved = JSON.parse(localStorage.getItem("aiAnsweringSettings") || "{}");
+    if (saved.businessName) businessNameInput.value = saved.businessName;
+    if (saved.phone) phoneInput.value = saved.phone;
+    if (saved.hours) hoursInput.value = saved.hours;
+    if (saved.timezone) tzInput.value = saved.timezone;
+    if (saved.greeting) greetingInput.value = saved.greeting;
+    if (saved.escalation) escalationInput.value = saved.escalation;
+
+    saveBtn.addEventListener("click", () => {
+      const payload = {
+        businessName: businessNameInput.value,
+        phone: phoneInput.value,
+        hours: hoursInput.value,
+        timezone: tzInput.value,
+        greeting: greetingInput.value,
+        escalation: escalationInput.value
+      };
+      localStorage.setItem("aiAnsweringSettings", JSON.stringify(payload));
+      alert("Settings saved locally in your browser (demo).");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem("aiAnsweringSettings");
+      businessNameInput.value = "";
+      phoneInput.value = "";
+      hoursInput.value = "";
+      tzInput.value = "";
+      greetingInput.value = "";
+      escalationInput.value = "";
+    });
+  }
+
+  function initLogin() {
+    const overlay = document.getElementById("loginOverlay");
+    const app = document.getElementById("app");
+    const btn = document.getElementById("loginButton");
+    const businessInput = document.getElementById("loginBusinessName");
+    const emailInput = document.getElementById("loginEmail");
+    const userBusinessName = document.getElementById("userBusinessName");
+    const userEmail = document.getElementById("userEmail");
+    const avatar = document.getElementById("userAvatar");
+
+    btn.addEventListener("click", () => {
+      const business = businessInput.value.trim() || "My Business";
+      const email = emailInput.value.trim() || "owner@example.com";
+      overlay.style.display = "none";
+      app.style.display = "flex";
+
+      userBusinessName.textContent = business;
+      userEmail.textContent = email;
+      avatar.textContent = business.charAt(0).toUpperCase();
+
+      // Also pre-fill settings business name
+      const settingBusinessName = document.getElementById("settingBusinessName");
+      if (!settingBusinessName.value) {
+        settingBusinessName.value = business;
+      }
+    });
+  }
+
+  // --- Fake live call simulator logic ---
+  function simulateAIResponse(utterance) {
+    const text = utterance.toLowerCase();
+
+    if (text.includes("appointment") || text.includes("book") || text.includes("schedule")) {
+      return {
+        reason: "Book appointment",
+        outcome: "resolved",
+        aiReply:
+          "I can help with that. What day and time works best for you? I’ll book it and send a confirmation.",
+        needsFollowUp: false
+      };
+    }
+
+    if (text.includes("bill") || text.includes("billing") || text.includes("insurance") || text.includes("payment")) {
+      return {
+        reason: "Billing question",
+        outcome: "escalated",
+        aiReply:
+          "I can gather details but a team member will need to review your account. I’ll create a message so they can call you back.",
+        needsFollowUp: true,
+        followUpTopic: "Billing: caller has a question about charges/insurance."
+      };
+    }
+
+    if (text.includes("hours") || text.includes("open") || text.includes("location") || text.includes("address")) {
+      return {
+        reason: "Confirm hours/location",
+        outcome: "resolved",
+        aiReply:
+          "We’re open Monday through Friday from 9am to 5pm. We’re located at your saved business address.",
+        needsFollowUp: false
+      };
+    }
+
+    if (text.includes("emergency") || text.includes("urgent") || text.includes("pain") || text.includes("bleeding")) {
+      return {
+        reason: "Urgent concern",
+        outcome: "escalated",
+        aiReply:
+          "This sounds urgent. I’m notifying the on-call staff immediately. If this is a medical emergency, please call 911 or your local emergency number.",
+        needsFollowUp: true,
+        followUpTopic: "Urgent issue: AI flagged as high-priority."
+      };
+    }
+
+    if (text.includes("message") || text.includes("call you back") || text.includes("leave a message")) {
+      return {
+        reason: "Leave message",
+        outcome: "voicemail",
+        aiReply:
+          "Sure, please tell me your name, callback number, and a brief message. I’ll deliver it to the team.",
+        needsFollowUp: true,
+        followUpTopic: "Caller left a general message for the team."
+      };
+    }
+
+    // Default
+    return {
+      reason: "General question",
+      outcome: "resolved",
+      aiReply:
+        "Thanks for calling. I’ll do my best to help. Let me summarize your question and route it appropriately.",
+      needsFollowUp: false
+    };
+  }
+
+  function initSimulator() {
+    const callerInput = document.getElementById("simCallerNumber");
+    const utteranceInput = document.getElementById("simCallerUtterance");
+    const runBtn = document.getElementById("simRunBtn");
+    const clearBtn = document.getElementById("simClearBtn");
+    const logDiv = document.getElementById("simLog");
+
+    function appendLog(role, text) {
+      const line = document.createElement("div");
+      line.className = "sim-line";
+      line.innerHTML = `<span class="role">${role}:</span> ${text}`;
+      logDiv.appendChild(line);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    clearBtn.addEventListener("click", () => {
+      logDiv.innerHTML = '<div class="sim-line"><span class="role">AI:</span> Waiting for a simulated call...</div>';
+    });
+
+    runBtn.addEventListener("click", () => {
+      const caller = callerInput.value.trim() || "+1 (555) 000-0000";
+      const utterance = utteranceInput.value.trim();
+      if (!utterance) {
+        alert("Enter what the caller says first.");
+        return;
+      }
+
+      logDiv.innerHTML = "";
+      appendLog("Caller", utterance);
+
+      const ai = simulateAIResponse(utterance);
+      setTimeout(() => {
+        appendLog("AI", ai.aiReply);
+
+        // Create a "now" time
+        const now = new Date();
+        const hh = now.getHours().toString().padStart(2, "0");
+        const mm = now.getMinutes().toString().padStart(2, "0");
+        const timeStr = `${hh}:${mm}`;
+
+        // Fake duration: 60–180 seconds
+        const duration = 60 + Math.floor(Math.random() * 120);
+
+        // Add to calls array at the top
+        demoCalls.unshift({
+          time: timeStr,
+          caller,
+          reason: ai.reason,
+          outcome: ai.outcome,
+          transcript: `Caller said: "${utterance}". AI replied: "${ai.aiReply}"`,
+          durationSeconds: duration
+        });
+
+        // Possibly create a message/ticket
+        if (ai.needsFollowUp) {
+          demoMessages.unshift({
+            created: "Just now",
+            caller,
+            topic: ai.followUpTopic || ai.reason,
+            status: "Open",
+            assignee: "Unassigned"
+          });
+        }
+
+        // Re-render tables + metrics
+        renderOverviewCalls();
+        renderCallsTable(
+          document.getElementById("callsOutcomeFilter").value,
+          document.getElementById("callsSearch").value
+        );
+        renderMessagesTable();
+
+        appendLog("System", "Simulated call logged in dashboard.");
+      }, 400); // a tiny delay to feel conversational
+    });
+  }
+
+  // Initialize everything
+  renderOverviewCalls();
+  renderCallsTable();
+  renderMessagesTable();
+  initNavigation();
+  initCallsFilters();
+  initSettings();
+  initLogin();
+  initSimulator();
+</script>
+
+</body>
+</html>
